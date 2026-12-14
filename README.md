@@ -79,7 +79,7 @@ curl -s http://127.0.0.1:4982/v1/chat/completions \
 | --- | --- | --- |
 | `MUSE_PORT` | 4982 | listen 포트 |
 | `MUSE_HOST` | 127.0.0.1 | 바인드 주소 |
-| `MUSE_BRIDGE_KEY` | (없음) | 있으면 `Authorization: Bearer <key>` 요구 |
+| `MUSE_BRIDGE_KEY` | (없음) | 있으면 `Authorization: Bearer KEY` 요구 |
 | `MUSE_TIMEOUT` | 240 | 응답 전체 대기(초) |
 | `MUSE_FIRST_TIMEOUT` | 180 | 첫 응답 노드까지 대기(초) |
 | `MUSE_QUIET` | 1.8 | 응답이 이만큼 조용하면 완료 판정 |
@@ -113,8 +113,8 @@ curl -s http://127.0.0.1:4982/v1/chat/completions \
 | --- | --- | --- |
 | `MUSE_DIR` | `launch.sh`, `run.sh` | 스크립트가 있는 디렉터리 |
 | `MUSE_CHROME` | `launch.sh` | `$HOME/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome` |
-| `MUSE_PYTHON` | `run.sh` | `<repo>/venv/bin/python` |
-| `MUSE_SHOTS` | `drv.py` | `<repo>/shots` |
+| `MUSE_PYTHON` | `run.sh` | `저장소/venv/bin/python` |
+| `MUSE_SHOTS` | `drv.py` | `저장소/shots` |
 | `MUSE_CDP` | `muse_client.py` | `http://127.0.0.1:9223` |
 
 `tools/` 아래 `s1.py`~`s24.py`는 브리지를 만들며 `drv.py`로 한 단계씩 실행한 기록이다.
@@ -126,8 +126,8 @@ curl -s http://127.0.0.1:4982/v1/chat/completions \
 2. `venv/bin/python - <<'PY'` 로 `https://muse.ai/` 접속 → `input[placeholder="Mobile number or email"]`에
    Muse 계정 이메일 입력 → `button[type=submit]`
 3. 그 메일로 온 6자리 코드를 확인해 입력한다(입력 후 자동 제출됨).
-   Gmail을 쓰면 `gog --readonly gmail search --account <MUSE_EMAIL> "muse OR meta newer_than:1h" --max 5`로 읽을 수 있다.
+   Gmail을 쓰면 `gog --readonly gmail search --account MUSE_EMAIL "muse OR meta newer_than:1h" --max 5`로 읽을 수 있다.
 4. 계정 선택 화면에서 프롬프트를 돌릴 계정을 고른다.
-5. `ctx.cookies()`를 `<repo>/.cookies.json`(0600)로 저장
+5. `ctx.cookies()`를 `저장소/.cookies.json`(0600)로 저장
 
 `.cookies.json`·`profile/`·`shots/`·`venv/`는 `.gitignore`에 들어 있어 저장소에 올라가지 않는다.
