@@ -42,15 +42,11 @@ be selected by model name.
 
 <p align="center"><img src="docs/images/architecture.png" alt="Flow: OpenAI API client → Python Playwright bridge server (port 4982, serial queue) → dedicated Chromium (CDP 9223) running the muse.ai web app; the reply comes back as JSON" width="100%"/></p>
 
-```
-OpenAI API client            bridge (this repo)                 dedicated Chromium
-─────────────────            ──────────────────                 ──────────────────
-POST /v1/chat/completions ─► server.py :4982 (serial queue)
-                                  │  drives CDP :9223
-                                  └──────────────────────────►  muse.ai web app (logged-in session)
-                              ◄──── reads reply text from DOM ◄─┘
-JSON / SSE response  ◄───────────┘
-```
+| Step | Flow |
+| --- | --- |
+| 1 | `POST /v1/chat/completions` reaches `server.py` :4982 and enters the serial queue |
+| 2 | The worker puts the prompt into the muse.ai web app in the dedicated Chromium over CDP :9223 |
+| 3 | The new response node's text is collected and returned as JSON or SSE |
 
 *Auto-Cleanup* in the diagram means the **temporary thread is deleted** after the reply. The Chromium process itself
 stays up, because it holds the login session: while the profile survives, the next request needs no sign-in.

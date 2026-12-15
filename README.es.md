@@ -41,15 +41,11 @@ elegirse por nombre de modelo.
 
 <p align="center"><img src="docs/images/architecture.png" alt="Flujo: cliente de la API de OpenAI → servidor puente en Python/Playwright (puerto 4982, cola serial) → Chromium dedicado (CDP 9223) con la app web de muse.ai; la respuesta vuelve en JSON" width="100%"/></p>
 
-```
-Cliente de la API de OpenAI      puente (este repo)                 Chromium dedicado
-──────────────────────────      ──────────────────                 ─────────────────
-POST /v1/chat/completions ───►  server.py :4982 (cola serial)
-                                    │  controla CDP :9223
-                                    └──────────────────────────►  app web muse.ai (sesión iniciada)
-                                ◄──── lee la respuesta del DOM ◄──┘
-Respuesta JSON / SSE  ◄─────────────┘
-```
+| Paso | Flujo |
+| --- | --- |
+| 1 | `POST /v1/chat/completions` llega a `server.py` :4982 y entra en la cola serial |
+| 2 | El worker escribe el prompt en la app web de muse.ai del Chromium dedicado por CDP :9223 |
+| 3 | Se recoge el texto del nuevo nodo de respuesta y se devuelve como JSON o SSE |
 
 *Auto-Cleanup* en el diagrama significa que el **hilo temporal se borra** tras la respuesta. El proceso de Chromium sigue
 vivo, porque sostiene la sesión: mientras exista el perfil, la siguiente petición no necesita login.

@@ -38,15 +38,11 @@ OpenClaw、LangChain、LibreChat など **OpenAI API クライアントの `base
 
 <p align="center"><img src="docs/images/architecture.png" alt="構成: OpenAI API クライアント → Python Playwright ブリッジサーバー(4982・直列キュー) → 専用 Chromium(CDP 9223)の muse.ai Web アプリ。応答は JSON で返る" width="100%"/></p>
 
-```
-OpenAI API クライアント        ブリッジ(本リポジトリ)              専用 Chromium
-────────────────────          ────────────────────              ──────────────
-POST /v1/chat/completions ──► server.py :4982(直列キュー)
-                                   │ CDP :9223 で操作
-                                   └──────────────────────────► muse.ai Web アプリ(ログイン済み)
-                               ◄──── DOM から応答テキストを取得 ◄─┘
-JSON / SSE 応答  ◄────────────────┘
-```
+| 段階 | 流れ |
+| --- | --- |
+| 1 | `POST /v1/chat/completions` が `server.py` :4982 に届き、直列キューに入る |
+| 2 | ワーカーが CDP :9223 で専用 Chromium の muse.ai Web アプリにプロンプトを送る |
+| 3 | 新しい応答ノードのテキストを集め、JSON または SSE で返す |
 
 図の *Auto-Cleanup* は、応答後に**一時スレッドを削除する**ことを指します。ログインセッションを保つため
 **Chromium プロセス自体は動かし続けます**(プロファイルが残っていれば次のリクエストに再ログインは不要です)。

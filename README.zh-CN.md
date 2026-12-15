@@ -38,15 +38,11 @@
 
 <p align="center"><img src="docs/images/architecture.png" alt="结构：OpenAI API 客户端 → Python Playwright 桥接服务器(4982，串行队列) → 专用 Chromium(CDP 9223)中的 muse.ai 网页应用，回答以 JSON 返回" width="100%"/></p>
 
-```
-OpenAI API 客户端             桥接服务(本仓库)                专用 Chromium
-─────────────────            ──────────────────              ──────────────
-POST /v1/chat/completions ──► server.py :4982(串行队列)
-                                   │ 通过 CDP :9223 控制
-                                   └──────────────────────────► muse.ai 网页应用(已登录)
-                               ◄──── 从 DOM 读取回答文本 ◄──────┘
-JSON / SSE 响应  ◄────────────────┘
-```
+| 步骤 | 流程 |
+| --- | --- |
+| 1 | `POST /v1/chat/completions` 到达 `server.py` :4982，进入串行队列 |
+| 2 | 工作线程通过 CDP :9223 操作专用 Chromium 中的 muse.ai 网页应用，填入提示词 |
+| 3 | 收集新回答节点的文本，以 JSON 或 SSE 返回 |
 
 图中的 *Auto-Cleanup* 指的是**删除应答结束后的临时会话**；为了保持登录状态，**Chromium 进程本身会一直驻留**
 (配置文件还在，下一个请求无需重新登录)。

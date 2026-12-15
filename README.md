@@ -38,15 +38,11 @@
 
 <p align="center"><img src="docs/images/architecture.png" alt="구조: OpenAI API 클라이언트 → Python Playwright 브리지 서버(4982, 직렬 큐) → 전용 Chromium(CDP 9223)의 muse.ai 웹 앱, 응답은 JSON으로 회신" width="100%"/></p>
 
-```
-OpenAI API 클라이언트          브리지(이 저장소)                 전용 Chromium
-───────────────────           ────────────────                ──────────────
-POST /v1/chat/completions ──►  server.py :4982 (직렬 큐)
-                                   │  CDP :9223 제어
-                                   └──────────────────────────►  muse.ai 웹 앱 (로그인된 세션)
-                               ◄──── DOM에서 응답 텍스트 수집 ◄──┘
-JSON / SSE 응답  ◄────────────┘
-```
+| 단계 | 흐름 |
+| --- | --- |
+| 1 | `POST /v1/chat/completions` → `server.py` :4982, 직렬 큐에 들어간다 |
+| 2 | 워커가 CDP :9223으로 전용 Chromium의 muse.ai 웹 앱에 프롬프트를 넣고 Enter |
+| 3 | 새 응답 노드의 텍스트를 모아 JSON 또는 SSE로 회신한다 |
 
 다이어그램의 *Auto-Cleanup*은 응답이 끝난 **임시 스레드를 지우는** 동작을 뜻한다. 로그인 세션을 유지해야 하므로
 **Chromium 프로세스 자체는 계속 떠 있다**(프로필이 남아 있으면 재로그인 없이 다음 요청을 받는다).
